@@ -13,7 +13,6 @@ rf2avi.exe
 *.o
 *.a
 *.so
-*.dll
 *.sys
 *.test
 *.prof

@@ -10,6 +10,8 @@ I DVR Raysharp utilizzano il software di gestione **VMS Pro** per l'esportazione
 - **Derivazione chiave**: PBKDF2-HMAC-SHA256 (9999 iterazioni)
 - **Player**: VideoPlayer (fornito da Raysharp)
 
+Le 9999 iterazioni PBKDF2 sono obbligatorie per ogni tentativo di decifrazione e rappresentano il collo di bottiglia delle performance.
+
 Questo tool permette di recuperare la password dimenticata sfruttando direttamente la libreria `RSPlay.dll` del produttore.
 
 ## Caratteristiche
@@ -18,14 +20,13 @@ Questo tool permette di recuperare la password dimenticata sfruttando direttamen
 - ✅ **Modalità GUI** con finestre di selezione file
 - ✅ **Attacco a 3 fasi**: wordlist → PIN 4 cifre → PIN 6 cifre
 - ✅ **Shellcode custom** per chiamate thiscall alla DLL
-- ✅ **Velocità ottimizzata** (~3000 password/secondo)
+- ✅ **Velocità ottimizzata** (~1.2 tentativi/secondo, limitata da PBKDF2)
 
 ## Download e Compilazione
 
 ### Requisiti
 - **Windows 10/11** (32/64 bit)
 - Go 1.26 o superiore
-- **VideoPlayer** installato (fornito da Raysharp)
 
 ### ⚠️ Windows Only
 
@@ -93,17 +94,21 @@ Il tool esegue automaticamente 3 fasi di attacco:
 3. **Fase 3 - PIN 6 cifre**: `000000` → `999999` (1.000.000 combinazioni)
 
 ### Performance tipiche
-- **Wordlist**: ~3000 password/secondo
-- **PIN 4 cifre**: ~15 secondi
-- **PIN 6 cifre**: ~25 minuti
+- **Wordlist**: ~1.2 tentativi/secondo (0.8s per tentativo)
+- **PIN 4 cifre**: ~2.2 ore (10.000 tentativi × 0.8s)
+- **PIN 6 cifre**: ~9.3 giorni (1.000.000 tentativi × 0.8s)
+
+ℹ️ **Nota importante**: Ogni tentativo richiede **9999 iterazioni PBKDF2** per la derivazione della chiave AES. Questo è un limite tecnico imposto dall'algoritmo di cifratura di Raysharp e non dipende dall'ottimizzazione del codice Go.
 
 ## Come Funziona
 
 ### 1. Caricamento DLL
-Il tool carica `RSPlay.dll` dalla directory di installazione di VideoPlayer:
+Il tool carica `RSPlay.dll` dalla stessa directory dell'eseguibile:
 ```
-C:\Program Files (x86)\VIDEO PLAYER\VideoPlayer\RSPlay.dll
+./RSPlay.dll  (inclusa nel progetto)
 ```
+
+Non è più richiesta l'installazione di VideoPlayer.
 
 ### 2. Shellcode Thiscall Bridge
 La funzione `OpenPlayFile` della DLL usa la calling convention `thiscall` (C++). 
@@ -140,8 +145,8 @@ Non reimplementa la crittografia, sfrotta direttamente la logica del produttore.
 ## Troubleshooting
 
 ### Errore: "Impossibile caricare RSPlay.dll"
-**Causa**: VideoPlayer non è installato o in directory diversa.
-**Soluzione**: Installare VideoPlayer o modificare il percorso in `initDLL()`.
+**Causa**: RSPlay.dll non è presente nella stessa directory di rfcrack.exe.
+**Soluzione**: Assicurati che RSPlay.dll sia nella stessa cartella dell'eseguibile.
 
 ### Errore: "VirtualAlloc fallito"  
 **Causa**: Permessi insufficienti.
@@ -154,7 +159,6 @@ Non reimplementa la crittografia, sfrotta direttamente la logica del produttore.
 ## Limitazioni
 
 - Funziona solo su Windows (richiede DLL Windows)
-- Richiede installazione VideoPlayer
 - Non estrae la chiave AES (solo recupero password)
 - Non converte i video (solo password recovery)
 

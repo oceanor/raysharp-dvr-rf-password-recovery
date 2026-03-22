@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"syscall"
@@ -106,19 +107,25 @@ func printUsage() {
 }
 
 func initDLL() bool {
-	dllDir := `C:\Program Files (x86)\VIDEO PLAYER\VideoPlayer`
-	os.Chdir(dllDir)
-	os.Setenv("PATH", dllDir+";"+os.Getenv("PATH"))
+	// Usa la DLL nella directory corrente del progetto
+	exePath, err := os.Executable()
+	if err != nil {
+		fmt.Printf("[ERRORE] Impossibile ottenere il path dell'eseguibile: %v\n", err)
+		return false
+	}
+	projectDir := filepath.Dir(exePath)
+	dllPath := filepath.Join(projectDir, "RSPlay.dll")
 
 	kernel32 = syscall.MustLoadDLL("kernel32.dll")
 	setDllDir := kernel32.MustFindProc("SetDllDirectoryW")
-	dirW, _ := syscall.UTF16PtrFromString(dllDir)
+	dirW, _ := syscall.UTF16PtrFromString(projectDir)
 	setDllDir.Call(uintptr(unsafe.Pointer(dirW)))
 
-	var err error
-	rsplayDLL, err = syscall.LoadDLL(dllDir + `\RSPlay.dll`)
-	if err != nil {
-		fmt.Printf("[ERRORE] Impossibile caricare RSPlay.dll: %v\n", err)
+	var loadErr error
+	rsplayDLL, loadErr = syscall.LoadDLL(dllPath)
+	if loadErr != nil {
+		fmt.Printf("[ERRORE] Impossibile caricare RSPlay.dll: %v\n", loadErr)
+		fmt.Printf("[INFO] Assicurati che RSPlay.dll sia nella stessa directory di rfcrack.exe\n")
 		return false
 	}
 
@@ -444,7 +451,7 @@ func runGUI() {
 
 	// Init DLL
 	if !initDLL() {
-		msgBox("RF Crack - Errore", "Impossibile inizializzare RSPlay.dll.\nAssicurati che VideoPlayer sia installato.", MB_OK|MB_ICONERROR)
+		msgBox("RF Crack - Errore", "Impossibile inizializzare RSPlay.dll.\nAssicurati che RSPlay.dll sia nella stessa directory di rfcrack.exe", MB_OK|MB_ICONERROR)
 		return
 	}
 	defer cleanupDLL()
