@@ -1,0 +1,76 @@
+# Binaries (except in bin/ directory)
+*.exe
+rfcrack.exe
+hook_crypto.exe
+rf2avi.exe
+
+# Keep compiled binaries in bin/ directory
+!bin/
+!bin/**/*.exe
+!bin/**/rfcrack
+
+# Go build artifacts
+*.o
+*.a
+*.so
+*.dll
+*.sys
+*.test
+*.prof
+
+# Go modules cache
+go.sum
+vendor/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files
+*.tmp
+*.temp
+*.log
+*.bak
+*.old
+
+# Video files (for testing)
+*.rf
+*.mp4
+*.avi
+*.hevc
+*.mkv
+
+# Password files (except the default one)
+passwords.txt
+wordlist.txt
+my_passwords.txt
+
+# Output files
+output.*
+captured_*
+decrypted_*
+
+# Debug files
+debug.*
+dump.*
+
+# Build directories
+build/
+dist/
+bin/
+out/
+
+# Documentation build
+docs/_build/
+
+# Test files
+test_*
+*_test.*
